@@ -21,6 +21,8 @@ import {
   XAxis, Tooltip,
 } from 'recharts'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+
 const subjects = [
   { name: 'Web Design and Development', code: '25CA101', progress: 75, units: '3 of 4 units', color: '#2563eb' },
   { name: 'Advanced Data Structures and Algorithms using Python', code: '25CA102', progress: 55, units: '2 of 4 units', color: '#8b5cf6' },
@@ -119,7 +121,7 @@ useEffect(() => {
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/me', {
+      const response = await fetch(`${API_URL}/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
