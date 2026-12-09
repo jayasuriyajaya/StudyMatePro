@@ -130,9 +130,6 @@ export default function MaterialManager() {
   const [selectedSubject, setSelectedSubject] = useState(subjects[0])
   const [selectedUnit, setSelectedUnit] = useState('Unit 1')
   const [showUpload, setShowUpload] = useState(false)
-  const [, setAddMode] = useState<'upload' | 'link'>('upload')
-  const [linkName, setLinkName] = useState('')
-  const [linkUrl, setLinkUrl] = useState('')
   const [preview, setPreview] = useState<Material | null>(null)
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
@@ -221,55 +218,6 @@ export default function MaterialManager() {
     }
   }
 
-  function handleSaveLink() {
-  if (!linkName.trim() || !linkUrl.trim()) {
-    setMessage('Please enter both a material name and URL.')
-    return
-  }
-
-  let parsedUrl: URL
-
-  try {
-    parsedUrl = new URL(linkUrl.trim())
-  } catch {
-    setMessage('Please enter a valid URL.')
-    return
-  }
-
-  if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
-    setMessage('Only HTTP and HTTPS links are allowed.')
-    return
-  }
-
-  const extension = parsedUrl.pathname.split('.').pop()?.toLowerCase() || 'link'
-
-  const newMaterial: Material = {
-    id: crypto.randomUUID(),
-    name: linkName.trim(),
-    subject: selectedSubject,
-    unit: selectedUnit,
-    type: extension,
-    size: 0,
-    uploadedAt: new Date().toISOString(),
-    file: new Blob(),
-    source: 'link',
-    url: parsedUrl.href
-  }
-
-  saveMaterial(newMaterial)
-    .then(() => {
-      setMaterials(previous => [newMaterial, ...previous])
-      setLinkName('')
-      setLinkUrl('')
-      setShowUpload(false)
-      setAddMode('upload')
-      setMessage('Online material link saved successfully.')
-    })
-    .catch(() => {
-      setMessage('Failed to save the material link.')
-    })
-}
-
   function handleDownload(material: Material) {
     const url = URL.createObjectURL(material.file)
     const link = document.createElement('a')
@@ -280,15 +228,6 @@ export default function MaterialManager() {
     link.remove()
     URL.revokeObjectURL(url)
   }
-
-  function handleOpenLink(material: Material) {
-  if (!material.url) {
-    setMessage('This material does not have a valid link.')
-    return
-  }
-
-  window.open(material.url, '_blank', 'noopener,noreferrer')
-}
 
   function closePreview() {
     setPreview(null)

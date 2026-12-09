@@ -50,7 +50,6 @@ export default function AIQuizManager() {
 
   const [file, setFile] = useState<File | null>(null)
   const [materialId, setMaterialId] = useState('')
-  const [uploading, setUploading] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState('')
 
@@ -92,40 +91,6 @@ export default function AIQuizManager() {
     const minutes = Math.floor(seconds / 60)
     const remaining = seconds % 60
     return `${String(minutes).padStart(2, '0')}:${String(remaining).padStart(2, '0')}`
-  }
-
-  const uploadMaterial = async () => {
-    if (!file) {
-      setError('Please select a study material first.')
-      return false
-    }
-
-    setUploading(true)
-    setError('')
-
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-
-      const response = await fetch(`${API_URL}/api/materials/upload`, {
-        method: 'POST',
-        body: formData,
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.detail || 'Material upload failed.')
-      }
-
-      setMaterialId(data.material_id)
-      return true
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed.')
-      return false
-    } finally {
-      setUploading(false)
-    }
   }
 
   const generateQuiz = async () => {
@@ -696,10 +661,10 @@ export default function AIQuizManager() {
 
         <button
           onClick={generateQuiz}
-          disabled={generating || uploading}
+          disabled={generating}
           className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-[#173b70] px-6 py-4 font-bold text-white transition hover:bg-[#10264a] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {generating || uploading
+          {generating
             ? <><Loader2 className="animate-spin" size={20} /> Generating with AI...</>
             : <><BrainCircuit size={20} /> Generate Quiz with AI</>}
         </button>
